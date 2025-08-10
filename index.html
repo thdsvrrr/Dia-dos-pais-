@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nossa Linha do Tempo - Feliz Dia dos Pais</title>
+    
+    <!-- Tailwind CSS para um design rápido e responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts para uma tipografia elegante -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- ESTILOS GERAIS E PERSONALIZAÇÃO --- */
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #F8F7F2; /* Um fundo creme suave */
+            font-family: 'Montserrat', sans-serif;
+            color: #333;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* --- EFEITO PARALLAX NA SEÇÃO INICIAL --- */
+        .hero-section {
+            height: 100vh;
+            background-image: linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0.2)), url('https://i.postimg.cc/bYRNFCNk/C130-FAB.webp');
+            background-attachment: fixed; /* Chave para o efeito parallax */
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        .scroll-down-arrow {
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-20px);
+            }
+            60% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* --- LINHA DO TEMPO COM ANIMAÇÕES APRIMORADAS --- */
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background-color: #d1d5db; /* Cinza claro */
+        }
+        .timeline-item {
+            opacity: 0;
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        /* Animação de deslizar da direita */
+        .timeline-item.from-right { transform: translateX(100px); }
+        /* Animação de deslizar da esquerda */
+        .timeline-item.from-left { transform: translateX(-100px); }
+        
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .timeline-content {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .timeline-dot {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background-color: #A0522D; /* Marrom Sienna */
+            border: 4px solid #F8F7F2;
+            border-radius: 50%;
+            z-index: 10;
+        }
+        .timeline-content-left { margin-right: 54%; }
+        .timeline-content-right { margin-left: 54%; }
+        .timeline-content img { cursor: pointer; }
+
+        /* --- SEÇÃO FINAL --- */
+        .final-message-section {
+            background-color: #EAE3D9;
+        }
+        #typewriter-message {
+            min-height: 150px;
+            border-right: 3px solid #A0522D;
+            white-space: pre-wrap;
+            overflow: hidden;
+            width: 0;
+        }
+        #typewriter-message.typing {
+            animation: typing 4s steps(50, end) forwards, blink-caret .75s step-end infinite;
+        }
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: #A0522D; } }
+
+        /* --- MODAL LIGHTBOX PARA FOTOS --- */
+        .lightbox {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .lightbox.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .lightbox img {
+            max-width: 90%;
+            max-height: 80%;
+            border-radius: 5px;
+            transform: scale(0.8);
+            transition: transform 0.4s ease;
+        }
+        .lightbox.visible img {
+            transform: scale(1);
+        }
+        .lightbox .close-button {
+            position: absolute;
+            top: 20px; right: 30px;
+            color: white;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .lightbox .close-button:hover {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body class="w-full">
+
+    <!-- 1. SEÇÃO INICIAL -->
+    <section class="hero-section flex flex-col items-center justify-center text-white p-4">
+        <h1 class="text-5xl md:text-7xl font-bold text-center">Feliz Dia dos Pais</h1>
+        <p class="text-xl md:text-2xl mt-4 text-center">Uma jornada pelas nossas memórias</p>
+        <a href="#timeline" class="absolute bottom-10">
+            <svg class="scroll-down-arrow w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+        </a>
+    </section>
+
+    <!-- 2. SEÇÃO DA LINHA DO TEMPO -->
+    <section id="timeline" class="py-20">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-16">Nossa Linha do Tempo</h2>
+            
+            <div class="timeline-container relative w-full max-w-4xl mx-auto">
+                
+                <!-- ITEM 1 -->
+                <div class="timeline-item from-right relative mb-12">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content timeline-content-right w-full p-6 bg-white rounded-lg shadow-lg">
+                        <h3 class="font-display text-2xl text-right text-gray-500">2004/2008</h3>
+                        <h4 class="text-xl font-bold mb-2 text-right">O Começo de Tudo</h4>
+                        <img src="https://i.postimg.cc/BZHxzGdb/Picsart-25-08-10-13-40-13-049.jpg" alt="Foto antiga da família" class="w-full h-auto rounded-md my-3 lightbox-trigger">
+                        <p class="text-gray-600 text-right">Uma das primeiras fotos que temos juntos. Mal sabíamos quantas aventuras viriam pela frente!</p>
+                    </div>
+                </div>
+
+                <!-- ITEM 2 -->
+                <div class="timeline-item from-left relative mb-12">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content timeline-content-left w-full p-6 bg-white rounded-lg shadow-lg text-left">
+                        <h3 class="font-display text-2xl text-left text-gray-500">2015</h3>
+                        <h4 class="text-xl font-bold mb-2 text-left">A Grande Viagem</h4>
+                        <img src="https://i.postimg.cc/Yq88XHWg/Picsart-25-08-10-13-29-44-772.jpg" alt="Foto da viagem em família" class="w-full h-auto rounded-md my-3 lightbox-trigger">
+                        <p class="text-gray-600 text-left">A viagem que sempre planejamos. Cada momento foi inesquecível, especialmente as risadas no carro.</p>
+                    </div>
+                </div>
+
+                <!-- ITEM 3 -->
+                <div class="timeline-item from-right relative mb-12">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content timeline-content-right w-full p-6 bg-white rounded-lg shadow-lg text-right">
+                        <h3 class="font-display text-2xl text-right text-gray-500">2020</h3>
+                        <h4 class="text-xl font-bold mb-2 text-right">Formatura</h4>
+                        <img src="https://i.postimg.cc/Zq9SbjS7/Picsart-25-08-10-13-53-36-841.jpg" alt="Foto de uma formatura" class="w-full h-auto rounded-md my-3 lightbox-trigger">
+                        <p class="text-gray-600 text-right">Você estava lá, na primeira fila, com o sorriso mais orgulhoso do mundo. Obrigado por sempre acreditar em mim.</p>
+                    </div>
+                </div>
+
+                 <!-- ITEM 4 -->
+                <div class="timeline-item from-left relative mb-12">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content timeline-content-left w-full p-6 bg-white rounded-lg shadow-lg text-left">
+                        <h3 class="font-display text-2xl text-left text-gray-500">Hoje</h3>
+                        <h4 class="text-xl font-bold mb-2 text-left">Sempre Presente</h4>
+                        <img src="https://i.postimg.cc/PrZKjw9W/Picsart-25-07-30-18-25-26-258.png" alt="Foto recente da família" class="w-full h-auto rounded-md my-3 lightbox-trigger">
+                        <p class="text-gray-600 text-left">Não importa o ano, sua presença é o maior presente de todos. Obrigado por ser o melhor pai do mundo.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. SEÇÃO DA MENSAGEM FINAL -->
+    <section id="final-message" class="final-message-section py-20 flex flex-col items-center justify-center text-center p-4">
+        <div class="w-full max-w-3xl mx-auto">
+            <h2 class="text-4xl md:text-5xl font-bold mb-8">Uma mensagem para você:</h2>
+            <p id="typewriter-message" class="font-display text-2xl md:text-3xl leading-relaxed mx-auto"></p>
+        </div>
+    </section>
+
+    <!-- MODAL LIGHTBOX (inicialmente escondido) -->
+    <div id="lightbox-modal" class="lightbox">
+        <span class="close-button">&times;</span>
+        <img id="lightbox-image" src="" alt="Memória em destaque">
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- LÓGICA PARA ANIMAÇÕES DE SCROLL ---
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            const observerOptions = { root: null, rootMargin: '0px', threshold: 0.3 };
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            timelineItems.forEach(item => { observer.observe(item); });
+
+            // --- LÓGICA PARA O EFEITO TYPEWRITER ---
+            const finalMessageSection = document.getElementById('final-message');
+            const typewriterElement = document.getElementById('typewriter-message');
+            const finalMessageText = "Pai,\n\nNossa história é a minha favorita. Cada passo dessa jornada foi guiado pelo seu amor, sua força e sua sabedoria.\n\nObrigado por ser meu herói, meu amigo e meu maior exemplo.\n\nCom todo o meu amor, sempre.";
+            const typewriterObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        typewriterElement.textContent = finalMessageText;
+                        typewriterElement.classList.add('typing');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+            typewriterObserver.observe(finalMessageSection);
+
+            // --- LÓGICA DO LIGHTBOX ---
+            const lightboxModal = document.getElementById('lightbox-modal');
+            const lightboxImage = document.getElementById('lightbox-image');
+            const imageTriggers = document.querySelectorAll('.lightbox-trigger');
+            const closeButton = document.querySelector('.lightbox .close-button');
+
+            imageTriggers.forEach(trigger => {
+                trigger.addEventListener('click', () => {
+                    lightboxImage.src = trigger.src;
+                    lightboxModal.classList.add('visible');
+                });
+            });
+
+            const closeModal = () => {
+                lightboxModal.classList.remove('visible');
+            };
+
+            closeButton.addEventListener('click', closeModal);
+            lightboxModal.addEventListener('click', (e) => {
+                if (e.target === lightboxModal) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
